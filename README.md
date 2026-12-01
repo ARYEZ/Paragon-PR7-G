@@ -133,6 +133,8 @@ A guitar multi-effects VST3 plugin built around [Neural Amp Modeler](https://git
   end, EXPRESSION ASSIGN. Pick a block by clicking it in the signal chain or a footswitch's name;
   **GRAPHIC EQ** goes back to the EQ.
 - **SETTINGS:** the tuner's reference pitch, mute while tuning, and the expression pedal's MIDI CC.
+  Under ABOUT, **CHECK FOR UPDATES** finds a newer version on GitHub, shows what's new and installs it
+  when you close your DAW (see [Download](#download)).
 - The paths of the loaded files are saved in your DAW project. If a file is missing when the project
   opens, the slot says so and keeps the path, so moving the file back fixes it.
 
@@ -140,6 +142,10 @@ A guitar multi-effects VST3 plugin built around [Neural Amp Modeler](https://git
 
 Get the latest version from the **[Releases](https://github.com/ARYEZ/Paragon-PR7-G/releases/latest)** page: download the zip for your
 computer. (Builds of every push also appear under **Actions** → a run → **Artifacts**.)
+
+From 0.93.0 on, **SETTINGS → CHECK FOR UPDATES** does this for you: it downloads the new version and copies it over
+the old one once you close your DAW. Where it can't write (`C:\Program Files\Common Files\VST3` without admin rights),
+it opens the folder with the new `Paragon PR7-G.vst3` for you to copy by hand.
 
 Unzip it and copy `Paragon PR7-G.vst3` to your VST3 folder:
 

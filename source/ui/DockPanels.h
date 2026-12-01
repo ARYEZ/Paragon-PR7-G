@@ -35,6 +35,15 @@ public:
     void resized() override;
     void visibilityChanged() override;
 
+    // CHECK FOR UPDATES (0.93.0), on ABOUT: the window (MainView) does the
+    // checking, with these hooks.
+    std::function<void()> onCheckForUpdates;
+    std::function<void (bool)> onAutoCheckChanged;
+    void showUpdateReady (bool ready);           // lights the key: UPDATE READY
+    void showAutoCheck (bool on);
+    juce::TextButton& getCheckUpdatesKey() noexcept { return checkUpdates; }
+    juce::ToggleButton& getAutoCheckToggle() noexcept { return autoCheck; }
+
 private:
     ParagonX1AudioProcessor& processor;
     juce::Slider reference { juce::Slider::LinearHorizontal, juce::Slider::TextBoxRight };
@@ -43,6 +52,8 @@ private:
     juce::ComboBox ccBox;
     juce::TextButton openFolder { "OPEN RIGS FOLDER" };
     juce::TextButton obsidian { "OBSIDIAN" }, aurora { "AURORA" };
+    juce::TextButton checkUpdates { "CHECK FOR UPDATES" };
+    juce::ToggleButton autoCheck { "Check once a day when it opens" };
     juce::Rectangle<int> tunerArea, expressionArea, finishArea, rigsArea, foldersArea, aboutArea;
 
     // AMP & CAB FOLDERS: where the NAM amps and cab IRs are, for each a

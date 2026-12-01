@@ -77,7 +77,16 @@ SettingsPage::SettingsPage (ParagonX1AudioProcessor& p)
     Finish::changes().addChangeListener (this);
     showFinish();
 
-    for (auto* component : std::initializer_list<juce::Component*> { &reference, &muteWhileTuning, &ccBox, &openFolder, &obsidian, &aurora })
+    styleButton (checkUpdates, false);
+    checkUpdates.setTooltip ("Ask GitHub whether there's a newer Paragon PR7-G");
+    checkUpdates.onClick = [this] { if (onCheckForUpdates) onCheckForUpdates(); };
+    autoCheck.setColour (juce::ToggleButton::textColourId, ParagonColours::text);
+    autoCheck.setTooltip ("Once a day at most, when the window opens: if there's a newer version, CHECK FOR UPDATES lights up. Nothing is downloaded until you say.");
+    autoCheck.setToggleState (true, juce::dontSendNotification);
+    autoCheck.onClick = [this] { if (onAutoCheckChanged) onAutoCheckChanged (autoCheck.getToggleState()); };
+
+    for (auto* component : std::initializer_list<juce::Component*> { &reference, &muteWhileTuning, &ccBox, &openFolder, &obsidian, &aurora,
+                                                                     &checkUpdates, &autoCheck })
         addAndMakeVisible (component);
 
     folderRows[0].label = "NAM AMPS";
@@ -125,6 +134,17 @@ void SettingsPage::showFinish()
     styleButton (obsidian, Finish::get() == Finish::Type::obsidian);
     styleButton (aurora, Finish::get() == Finish::Type::aurora);
     repaint();
+}
+
+void SettingsPage::showUpdateReady (bool ready)
+{
+    checkUpdates.setButtonText (ready ? "UPDATE READY" : "CHECK FOR UPDATES");
+    styleButton (checkUpdates, ready);
+}
+
+void SettingsPage::showAutoCheck (bool on)
+{
+    autoCheck.setToggleState (on, juce::dontSendNotification);
 }
 
 void SettingsPage::visibilityChanged()
@@ -222,5 +242,9 @@ void SettingsPage::resized()
     auto finishButtons = finishArea.reduced (24, 18).withTrimmedTop (100).removeFromTop (32);
     const auto buttonWidth = juce::jmin (150, (finishButtons.getWidth() - 12) / 2);
     obsidian.setBounds (finishButtons.removeFromLeft (buttonWidth));
+    auto aboutControls = aboutArea.reduced (24, 18).withTrimmedTop (90);
+    checkUpdates.setBounds (aboutControls.removeFromTop (32).withWidth (200));
+    aboutControls.removeFromTop (8);
+    autoCheck.setBounds (aboutControls.removeFromTop (26).withWidth (juce::jmin (320, aboutControls.getWidth())));
     aurora.setBounds (finishButtons.withTrimmedLeft (12).removeFromLeft (buttonWidth));
 }

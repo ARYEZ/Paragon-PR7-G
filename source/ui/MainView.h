@@ -20,6 +20,7 @@
 #include "ui/RigBrowser.h"
 #include "ui/RigSlot.h"
 #include "ui/SignalChain.h"
+#include "ui/UpdatePanel.h"
 
 // A side strip from the mockup: a title, a gain knob with its value
 // underneath, and a level meter.
@@ -70,6 +71,9 @@ public:
     explicit MainView (ParagonX1AudioProcessor&);
     ~MainView() override;
 
+    UpdatePanel& getUpdatePanel() noexcept { return updatePanel; }   // (for the tests)
+    SettingsPage& getSettingsPage() noexcept { return settingsPage; }
+
     static constexpr int width = 1600;
     static constexpr int height = 900;
 
@@ -93,6 +97,7 @@ public:
 
     void paint (juce::Graphics&) override;
     void resized() override;
+    void paintOverChildren (juce::Graphics&) override;   // the dot on SETTINGS when an update is ready
     bool keyPressed (const juce::KeyPress&) override;
 
 private:
@@ -176,6 +181,7 @@ private:
     // Other pages
     RigBrowser rigBrowser;
     SettingsPage settingsPage;
+    UpdatePanel updatePanel;   // CHECK FOR UPDATES' card, over the whole window
     std::vector<juce::Component*> processorPage;
     Page page = Page::processor;
     bool rackShown = false;

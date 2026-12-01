@@ -109,6 +109,19 @@ void GainColumn::resized()
 }
 
 //==============================================================================
+namespace
+{
+    // The update card remembers things (and checks quietly) only in a real
+    // DAW: not in the tests (no plug-in wrapper) or pluginval, so neither
+    // goes online nor touches this computer's settings by itself.
+    std::unique_ptr<juce::PropertiesFile> updateSettingsFor (const juce::AudioProcessor& processor)
+    {
+        if (processor.wrapperType == juce::AudioProcessor::wrapperType_Undefined || juce::PluginHostType().isPluginval())
+            return {};
+        return std::make_unique<juce::PropertiesFile> (LibraryFolders::settingsOptions());
+    }
+}
+
 MainView::MainView (ParagonX1AudioProcessor& processorToShow)
     : audioProcessor (processorToShow),
       inputColumn ("INPUT", processorToShow.getParameters(), ParamIDs::inputGain, processorToShow.getInputMeter()),
@@ -148,7 +161,8 @@ MainView::MainView (ParagonX1AudioProcessor& processorToShow)
           { "HAVOK", Icons::Type::havok, ParagonColours::chainColour (13, numBlocks), ParamIDs::havokOn },
           { "CIPHER", Icons::Type::cipher, ParagonColours::chainColour (14, numBlocks), ParamIDs::cipherOn } }),
       rigBrowser (processorToShow),
-      settingsPage (processorToShow)
+      settingsPage (processorToShow),
+      updatePanel (updateSettingsFor (processorToShow))
 {
     auto& state = processorToShow.getParameters();
 
@@ -528,6 +542,20 @@ MainView::MainView (ParagonX1AudioProcessor& processorToShow)
     addAndMakeVisible (rackButton);
     addChildComponent (rigBrowser);
     addChildComponent (settingsPage);
+
+    // CHECK FOR UPDATES (0.93.0): the key and its toggle on SETTINGS, the card over everything.
+    settingsPage.onCheckForUpdates = [this] { updatePanel.checkNow(); };
+    settingsPage.onAutoCheckChanged = [this] (bool on) { updatePanel.setAutoCheck (on); };
+    updatePanel.onLitChanged = [this]
+    {
+        settingsPage.showUpdateReady (updatePanel.isLit());
+        repaint (settingsTab.getBounds().expanded (8));
+    };
+    addChildComponent (updatePanel);
+    settingsPage.showAutoCheck (updatePanel.getAutoCheck());
+    settingsPage.showUpdateReady (updatePanel.isLit());
+    updatePanel.showStartupNotice();   // "UPDATED TO x.y.z", once (only in a DAW: see updateSettingsFor)
+    updatePanel.checkIfDue();          // the quiet check, once a day
 
     selectBlock (eqBlock);   // the dock shows the graphic EQ until another block is picked
 
@@ -996,4 +1024,15 @@ void MainView::resized()
     const auto pageArea = mock (126, 72, 1548, 822).withTrimmedBottom (rackGap);   // between the INPUT and OUTPUT strips
     rigBrowser.setBounds (pageArea);
     settingsPage.setBounds (pageArea);
+    updatePanel.setBounds (getLocalBounds());
+}
+
+void MainView::paintOverChildren (juce::Graphics& g)
+{
+    // A newer version found: a small dot on SETTINGS, where CHECK FOR UPDATES is lit.
+    if (! updatePanel.isLit())
+        return;
+    const auto tab = settingsTab.getBounds().toFloat();
+    g.setColour (ParagonColours::accent);
+    g.fillEllipse (juce::Rectangle<float> (8.0f, 8.0f).withCentre ({ tab.getRight() - 6.0f, tab.getY() + 8.0f }));
 }

@@ -19,7 +19,10 @@ add_executable(ParagonX1Tests
     UiTests.cpp
     TunerTests.cpp
     PerformanceTests.cpp
-    EditorSnapshot.cpp)
+    RigAuditTests.cpp
+    RigDistinctTests.cpp
+    EditorSnapshot.cpp
+    UpdateTests.cpp)
 
 # Link the plugin's shared code (processor, editor, JUCE modules, NAM) so the
 # tests exercise exactly the code that ships in the VST3. JUCE modules are
