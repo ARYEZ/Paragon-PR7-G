@@ -2,6 +2,17 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 0.93.0
+
+- **CHECK FOR UPDATES**, on SETTINGS → ABOUT, as the studio (PR7-S) got in 0.296.0–0.299.1. It asks GitHub (in the background, so the sound and the window carry on) and says **UP TO DATE**, or **0.94.0 IS READY** (say) with what's new in every version since yours, and three keys:
+  - **UPDATE** downloads it (with a progress bar and CANCEL), unpacks it and gets it ready. Paragon PR7-G can't replace itself while your DAW has it loaded (Windows locks the file), so it says **THE UPDATE INSTALLS WHEN YOU CLOSE** *your DAW*: when you quit the DAW, a small helper copies the new `Paragon PR7-G.vst3` over the old one. It restarts nothing; the next time you open the DAW, it's the new version, and the first window you open says **UPDATED TO 0.94.0** (once). If it didn't happen, that window says so and points at `update log.txt`, which says why.
+  - **DOWNLOAD ONLY** downloads the zip and opens its folder, to install it yourself.
+  - **LATER** closes the card; the key stays lit as **UPDATE READY**.
+- **In `C:\Program Files\Common Files\VST3`** (the usual place on Windows), Paragon PR7-G can't write without admin rights. Then UPDATE says so and opens the folder with the new `Paragon PR7-G.vst3`: close your DAW and copy it over the old one by hand. (If you keep it in a folder of your own, UPDATE does it all.)
+- **A quiet check**, at most once a day when the window opens: if there's a newer version, CHECK FOR UPDATES lights up as UPDATE READY and a dot appears on the SETTINGS tab. Nothing is downloaded until you say. Turn it off with *Check once a day when it opens*, under the key.
+- Downloads go to `Documents/Paragon/Paragon PR7-G/Updates`. A download that fails or stops short is deleted.
+- Under the hood: the updater is the studio's own code (its `Updates.h` / `Updates.cpp`, copied unchanged), so a fix there fixes every Paragon. On Linux it uses libcurl for HTTPS.
+
 ## 0.92.0
 
 - **No more look-alike factory rigs.** You noticed that some rigs in different banks sounded the same. An audit of all 271 factory rigs, comparing every pair by settings and by sound, found 17 groups. Three were exact copies of another rig's settings, and the rest differed by a knob nudged a tenth or so (you'd struggle to hear it). A new check then found 11 more pairs that close. In each group **the earliest rig is unchanged**, and each later copy now has something of its own that suits its song:
